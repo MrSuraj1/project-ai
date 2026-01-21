@@ -1,0 +1,299 @@
+import { useEffect, useState } from "react";
+
+export default function AddCom() {
+  const [Exp, setExp] = useState(false); // Show/hide form
+  const [localdata, setLocalData] = useState([]); // Saved expenses
+
+  const [FormData, setFormData] = useState({
+    name: "",
+    amount: "",
+    category: "",
+    date: "",
+  });
+
+  // Input handler
+  const Inputhandler = (e) => {
+    const { name, value } = e.target;
+    setFormData((prev) => ({ ...prev, [name]: value }));
+  };
+
+  // Save expense
+  const show = () => {
+    if (!FormData.name || !FormData.amount) {
+      alert("Please fill name and amount");
+      return;
+    }
+
+    // Get existing data from localStorage
+    const existingData = JSON.parse(localStorage.getItem("expenses")) || [];
+
+    // Add new expense
+    existingData.push(FormData);
+
+    // Save back to localStorage
+    localStorage.setItem("expenses", JSON.stringify(existingData));
+
+    alert("Expense added!");
+
+    // Update state
+    setLocalData(existingData);
+
+    // Reset form & hide
+    setFormData({ name: "", amount: "", category: "", date: "" });
+    setExp(false);
+  };
+
+  // Load saved expenses on component mount
+  useEffect(() => {
+    const storedExpenses = JSON.parse(localStorage.getItem("expenses")) || [];
+    setLocalData(storedExpenses);
+  }, []);
+
+  return (
+    <div className="max-w-4xl mx-auto p-4 text-black">
+      <h1 className="text-2xl font-bold mb-4">Expense Tracker</h1>
+
+      <button
+        onClick={() => setExp(!Exp)}
+        className="bg-blue-800 text-white p-2 rounded mb-4"
+      >
+        {Exp ? "CLOSE FORM" : "ADD EXPENSE"}
+      </button>
+
+      {/* Expense Form */}
+      {Exp && (
+        <div className="bg-gray-100 p-4 rounded-lg mb-6">
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+            <div>
+              <label className="block mb-1">Expense Name</label>
+              <input
+                type="text"
+                name="name"
+                value={FormData.name}
+                onChange={Inputhandler}
+                className="p-2 border rounded w-full"
+              />
+            </div>
+
+            <div>
+              <label className="block mb-1">Amount</label>
+              <input
+                type="number"
+                name="amount"
+                value={FormData.amount}
+                onChange={Inputhandler}
+                className="p-2 border rounded w-full"
+              />
+            </div>
+
+            <div>
+              <label className="block mb-1">Category</label>
+              <select
+                name="category"
+                value={FormData.category}
+                onChange={Inputhandler}
+                className="p-2 border rounded w-full"
+              >
+                <option value="">Select Category</option>
+                <option value="movie">Movie</option>
+                <option value="food">Food</option>
+                <option value="travel">Travel</option>
+                <option value="shopping">Shopping</option>
+              </select>
+            </div>
+
+            <div>
+              <label className="block mb-1">Date</label>
+              <input
+                type="date"
+                name="date"
+                value={FormData.date}
+                onChange={Inputhandler}
+                className="p-2 border rounded w-full"
+              />
+            </div>
+          </div>
+
+          <button
+            onClick={show}
+            className="bg-green-600 text-white px-4 py-2 rounded mt-4"
+          >
+            Save Expense
+          </button>
+        </div>
+      )}
+
+      {/* Display saved expenses */}
+      <div>
+        <h2 className="text-xl font-bold mb-2">All Expenses</h2>
+        {localdata.length === 0 ? (
+          <p>No expenses yet</p>
+        ) : (
+          <ul className="space-y-2">
+            {localdata.map((exp, index) => (
+              <li
+                key={index}
+                className="border p-2 rounded flex justify-between items-center"
+              >
+                <span>{exp.name}</span>
+                <span>${exp.amount}</span>
+                <span>{exp.category}</span>
+                <span>{exp.date}</span>
+              </li>
+            ))}
+          </ul>
+        )}
+      </div>
+    </div>
+  );
+}
+
+
+// import { useState } from "react";
+
+// export default function AddCom() {
+//   const [isVisible, setIsVisible] = useState(false);
+  
+//   // Single state object for all form fields
+//   const [formData, setFormData] = useState({
+//     name: "",
+//     amount: "",
+//     category: "",
+//     date: ""
+//   });
+
+//   const handleInputChange = (e) => {
+//     const { name, value } = e.target;
+//     setFormData((prev) => ({ ...prev, [name]: value }));
+//   };
+
+//   const handleSave = () => {
+//     if (!formData.name || !formData.amount) {
+//       alert("Please fill in the name and amount.");
+//       return;
+//     }
+//     console.log("Saving Expense:", formData);
+//     // Reset form and hide after saving
+//     setFormData({ name: "", amount: "", category: "", date: "" });
+//     setIsVisible(false);
+//   };
+
+//   return (
+//     <div className="max-w-4xl m-4 p-4">
+//       <h1 className="text-2xl font-bold mb-4 text-gray-800">Expense Tracker</h1>
+      
+//       <button
+//         onClick={() => setIsVisible(!isVisible)}
+//         className="bg-blue-700 hover:bg-blue-800 text-white font-medium py-2 px-6 rounded-lg transition-colors"
+//       >
+//         {isVisible ? "CLOSE FORM" : "ADD EXPENSE"}
+//       </button>
+
+//       {isVisible && (
+//         <div className="mt-6 bg-gray-50 p-6 rounded-xl border border-gray-200 shadow-sm">
+//           <p className="text-sm font-semibold text-gray-500 uppercase tracking-wider mb-4">New Entry</p>
+          
+//           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4 items-end">
+//             {/* Expense Name */}
+//             <div className="flex flex-col">
+//               <label htmlFor="name" className="text-sm mb-1 text-gray-700">Expense Name</label>
+//               <input
+//                 id="name"
+//                 name="name"
+//                 type="text"
+//                 value={formData.name}
+//                 onChange={handleInputChange}
+//                 className="p-2 border rounded-md focus:ring-2 focus:ring-blue-500 outline-none"
+//                 placeholder="e.g. Popcorn"
+//               />
+//             </div>
+
+//             {/* Amount */}
+//             <div className="flex flex-col">
+//               <label htmlFor="amount" className="text-sm mb-1 text-gray-700">Amount</label>
+//               <input
+//                 id="amount"
+//                 name="amount"
+//                 type="number"
+//                 value={formData.amount}
+//                 onChange={handleInputChange}
+//                 className="p-2 border rounded-md focus:ring-2 focus:ring-blue-500 outline-none"
+//                 placeholder="0.00"
+//               />
+//             </div>
+
+//             {/* Category */}
+//             <div className="flex flex-col">
+//               <label htmlFor="category" className="text-sm mb-1 text-gray-700">Category</label>
+//               <select
+//                 id="category"
+//                 name="category"
+//                 value={formData.category}
+//                 onChange={handleInputChange}
+//                 className="p-2 border rounded-md bg-white focus:ring-2 focus:ring-blue-500 outline-none"
+//               >
+//                 <option value="">Select Category</option>
+//                 <option value="movie">Movie</option>
+//                 <option value="food">Food</option>
+//                 <option value="travel">Travel</option>
+//                 <option value="shopping">Shopping</option>
+//               </select>
+//             </div>
+
+//             {/* Date */}
+//             <div className="flex flex-col">
+//               <label htmlFor="date" className="text-sm mb-1 text-gray-700">Date</label>
+//               <input
+//                 id="date"
+//                 name="date"
+//                 type="date"
+//                 value={formData.date}
+//                 onChange={handleInputChange}
+//                 className="p-2 border rounded-md focus:ring-2 focus:ring-blue-500 outline-none"
+//               />
+//             </div>
+//           </div>
+
+//           <button 
+//             onClick={handleSave}
+//             className="mt-6 bg-green-600 hover:bg-green-700 text-white font-bold py-2 px-8 rounded-md transition-colors w-full md:w-auto"
+//           >
+//             Save Expense
+//           </button>
+//         </div>
+//       )}
+//     </div>
+//   );
+// }
+
+
+
+
+<div className="mt-auto mb-6">
+        <span className="text-xs font-bold uppercase tracking-wider text-gray-500 ml-6 mb-2 block">
+          Account
+        </span>
+
+        <div className="flex flex-col gap-2 px-4">
+          {/* Profile Card */}
+          <Link
+            to="/profile"
+            className="flex items-center gap-3 p-2 rounded-lg hover:bg-gray-300 transition-all"
+          >
+            <img
+              className="h-10 w-10 rounded-full border border-gray-400"
+              src="https://static.vecteezy.com/system/resources/previews/002/002/403/non_2x/man-with-beard-avatar-character-isolated-icon-free-vector.jpg"
+              alt="User"
+            />
+            <div className="overflow-hidden">
+              <p className="font-semibold text-gray-800 truncate">Sachin</p>
+              <p className="text-xs text-gray-500">View Summary</p>
+            </div>
+          </Link>
+
+          {/* Logout */}
+          <button className="w-full text-left px-4 py-2 text-sm font-medium text-red-600 hover:bg-red-100 rounded-lg transition-colors mt-2">
+            Logout →
+          </button>
+        </div>
+      </div>
